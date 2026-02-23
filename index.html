@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>😺⚡ 3‑second Spanish · cat in danger</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #0b3a4f 0%, #0a2838 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 250, 240, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 48px;
+            padding: 24px;
+            box-shadow: 0 25px 40px -10px #000000cc;
+            border: 1px solid rgba(255,245,200,0.6);
+        }
+        .header {
+            background: #f7e9d7;
+            border-radius: 40px;
+            padding: 18px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1), 0 8px 12px rgba(0,0,0,0.2);
+        }
+        .score-box {
+            background: #1e2b39;
+            color: #ffd966;
+            padding: 10px 25px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 0 #0f1a24;
+        }
+        .q-counter {
+            background: #9b6b43;
+            color: white;
+            padding: 8px 25px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 0 #5a3e28;
+        }
+        .quiz-card {
+            background: #fdf8f2;
+            border-radius: 40px;
+            padding: 30px 25px;
+            box-shadow: inset 0 2px 5px #fff5e6, 0 20px 30px -5px black;
+        }
+
+        /* Cat & timer area */
+        .cat-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffe5c4;
+            padding: 15px 25px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            border: 3px solid #b98f6b;
+        }
+        .cat-emoji {
+            font-size: 3rem;
+            filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.2));
+            transition: 0.2s;
+        }
+        .timer-bar-container {
+            flex-grow: 1;
+            margin-left: 20px;
+            height: 30px;
+            background: #d9b382;
+            border-radius: 30px;
+            border: 2px solid #7a5b3e;
+            overflow: hidden;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: #4caf50;
+            background: linear-gradient(90deg, #6fcf97, #27ae60);
+            transition: width 0.1s linear;
+            border-radius: 30px;
+        }
+        .time-text {
+            min-width: 60px;
+            text-align: right;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #2d3e50;
+        }
+
+        .question {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1f3a4b;
+            line-height: 1.3;
+            margin-bottom: 30px;
+            padding: 0 8px;
+            text-shadow: 2px 2px 0 rgba(255,215,150,0.5);
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .option-btn {
+            background: white;
+            border: 3px solid #cdb28b;
+            border-radius: 60px;
+            padding: 16px 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1f3a4b;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 7px 0 #a68966;
+            text-align: center;
+            word-break: break-word;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #fff2d7;
+            transform: translateY(-2px);
+            box-shadow: 0 9px 0 #a68966;
+        }
+        .option-btn.correct {
+            background: #a3d9a5;
+            border-color: #2e7d32;
+            box-shadow: 0 5px 0 #1b5e20;
+            transform: translateY(2px);
+        }
+        .option-btn.wrong {
+            background: #f4acb7;
+            border-color: #b3404a;
+            box-shadow: 0 5px 0 #7a2e35;
+            transform: translateY(2px);
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .feedback {
+            background: #e8d9c5;
+            border-radius: 50px;
+            padding: 14px 22px;
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 25px;
+            border-left: 12px solid #7a5b3e;
+            box-shadow: inset 0 2px 5px #bba98b;
+            color: #1f3a4b;
+        }
+        .next-btn {
+            background: #3b5e7a;
+            border: none;
+            color: white;
+            font-size: 1.7rem;
+            font-weight: bold;
+            padding: 18px 35px;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #1d3647;
+            transition: 0.1s;
+            letter-spacing: 1px;
+        }
+        .next-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #1d3647;
+        }
+        .next-btn:disabled {
+            background: #7a8c9b;
+            box-shadow: 0 5px 0 #4e5f6b;
+            cursor: default;
+            opacity: 0.6;
+        }
+        .restart-btn {
+            background: #c9ab81;
+            border: none;
+            color: #1e2b39;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 12px 25px;
+            border-radius: 50px;
+            margin-top: 20px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #7e623f;
+            width: auto;
+            display: inline-block;
+        }
+        .footer {
+            display: flex;
+            justify-content: center;
+        }
+        @media (max-width: 550px) {
+            .options { grid-template-columns: 1fr; }
+            .question { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="header">
+        <div class="score-box" id="scoreDisplay">0</div>
+        <div class="q-counter" id="counterDisplay">1 / 44</div>
+    </div>
+    <div class="quiz-card">
+        <!-- CAT & 3‑SEC TIMER -->
+        <div class="cat-status">
+            <span class="cat-emoji" id="catEmoji">😺</span>
+            <div class="timer-bar-container">
+                <div class="timer-fill" id="timerFill" style="width: 100%;"></div>
+            </div>
+            <span class="time-text" id="timeText">3.0s</span>
+        </div>
+
+        <div class="question" id="questionText">Loading question...</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedbackMsg">✨ Choose an option</div>
+        <button class="next-btn" id="nextBtn" disabled>Next ➡️</button>
+        <div class="footer">
+            <button class="restart-btn" id="restartBtn">🔄 Restart</button>
+        </div>
+    </div>
+</div>
+<script>
+alert("Welcome to this game. Juan loves Cesar. You have 3 seconds to answer each question. If you fail, the cat will die! Try to save the cat by answering quickly and correctly. Good luck! 😺⚡");
+(function() {
+    // ---------- 44 QUESTIONS (same as before) ----------
+    const questions = [
+        { q: "How do you ask someone's name in Spanish?", opts: ["¿Cómo te llamas?", "¿De dónde eres?", "¿Cuántos años tienes?", "¿Dónde vives?"], correct: 0 },
+        { q: "What does 'apellido' mean in English?", opts: ["last name", "first name", "age", "birthday"], correct: 0 },
+        { q: "To ask someone's age, you say:", opts: ["¿Cuál es tu nombre?", "¿Cuántos años tienes?", "¿Cuándo es tu cumpleaños?", "¿De dónde eres?"], correct: 1 },
+        { q: "The Spanish phrase for 'birthday' is:", opts: ["cumpleaños", "nacimiento", "edad", "años"], correct: 0 },
+        { q: "What is the English translation of 'nacionalidad'?", opts: ["nationality", "city", "language", "address"], correct: 0 },
+        { q: "The word 'localidad' refers to:", opts: ["location / town", "country", "age", "name"], correct: 0 },
+        { q: "How would you ask 'What languages do you speak?' in Spanish?", opts: ["¿Qué idiomas hablas?", "¿Cómo te llamas?", "¿Dónde vives?", "¿Cuál es tu teléfono?"], correct: 0 },
+        { q: "'Número de teléfono' means:", opts: ["phone number", "email address", "ID number", "house number"], correct: 0 },
+        { q: "The Spanish term for 'email address' is:", opts: ["dirección de correo electrónico", "dirección postal", "código postal", "página web"], correct: 0 },
+        { q: "'Buenos días' is used to say:", opts: ["Good morning", "Good afternoon", "Good night", "Hello"], correct: 0 },
+        { q: "'Buenas tardes' is used during the:", opts: ["morning", "afternoon/evening", "night", "early morning"], correct: 1 },
+        { q: "What does 'Buenas noches' mean?", opts: ["Good night", "Good evening", "Good afternoon", "Goodbye"], correct: 0 },
+        { q: "The farewell 'Adiós' means:", opts: ["Hello", "Goodbye", "See you later", "Thanks"], correct: 1 },
+        { q: "Translate 'Hasta pronto' into English:", opts: ["See you soon", "See you later", "See you tomorrow", "Goodbye"], correct: 0 },
+        { q: "'Nos vemos' is equivalent to:", opts: ["See you / we see each other", "Nice to meet you", "How are you?", "Likewise"], correct: 0 },
+        { q: "What is the meaning of '¿Cómo estás?'?", opts: ["How are you?", "What's your name?", "Where are you from?", "How old are you?"], correct: 0 },
+        { q: "When you meet someone for the first time, you say 'Mucho gusto' which means:", opts: ["Nice to meet you", "Thank you", "You're welcome", "Pleasure"], correct: 0 },
+        { q: "If someone says 'Mucho gusto', a common reply is:", opts: ["Igualmente", "Adiós", "Hasta luego", "Buenas"], correct: 0 },
+        { q: "Yo ___ estudiante de español. (ser) Choose the correct form.", opts: ["soy", "eres", "es", "somos"], correct: 0 },
+        { q: "Ellos ___ muy amables con nosotros. (ser)", opts: ["son", "sois", "es", "eres"], correct: 0 },
+        { q: "Tú ___ inglés y francés, ¿verdad? (hablar)", opts: ["hablas", "habla", "hablo", "hablan"], correct: 0 },
+        { q: "Nosotros ___ con el profesor sobre el examen. (hablar)", opts: ["hablamos", "habláis", "hablan", "hablo"], correct: 0 },
+        { q: "María ___ en la biblioteca todas las tardes. (estudiar)", opts: ["estudia", "estudias", "estudio", "estudian"], correct: 0 },
+        { q: "Vosotros ___ para el examen de matemáticas ahora mismo. (estudiar)", opts: ["estudiáis", "estudian", "estudiamos", "estudias"], correct: 0 },
+        { q: "Yo ___ Ana, y soy de México. (llamarse)", opts: ["me llamo", "te llamas", "se llama", "nos llamamos"], correct: 0 },
+        { q: "Ellos ___ Juan y Marta, y son hermanos. (llamarse)", opts: ["se llaman", "nos llamamos", "os llamáis", "se llama"], correct: 0 },
+        { q: "Nosotros ___ mucho trabajo esta semana. (tener)", opts: ["tenemos", "tenéis", "tienen", "tengo"], correct: 0 },
+        { q: "¿Tú ___ un bolígrafo que me puedas prestar? (tener)", opts: ["tienes", "tiene", "tenéis", "tengo"], correct: 0 },
+        { q: "Which is the masculine plural article for 'libros' (books)?", opts: ["el", "los", "la", "las"], correct: 1 },
+        { q: "Choose the feminine singular article for 'casa' (house).", opts: ["el", "los", "la", "las"], correct: 2 },
+        { q: "What is the correct article for 'manzanas' (apples, feminine plural)?", opts: ["el", "los", "la", "las"], correct: 3 },
+        { q: "The masculine singular article for 'perro' (dog) is:", opts: ["el", "los", "la", "las"], correct: 0 },
+        { q: "How do you say 'dog' in Spanish?", opts: ["gato", "perro", "pájaro", "pez"], correct: 1 },
+        { q: "The Spanish word for 'cat' is:", opts: ["perro", "gato", "conejo", "ratón"], correct: 1 },
+        { q: "What does 'comida' mean?", opts: ["food", "drink", "dinner", "breakfast"], correct: 0 },
+        { q: "'Hermano' means:", opts: ["brother", "sister", "father", "mother"], correct: 0 },
+        { q: "Translate 'madre' into English:", opts: ["mother", "father", "grandmother", "aunt"], correct: 0 },
+        { q: "'Tiempo libre' refers to:", opts: ["free time", "weather", "time", "leisure activity"], correct: 0 },
+        { q: "The verb 'leer' means:", opts: ["to read", "to write", "to run", "to sing"], correct: 0 },
+        { q: "How do you say 'I like chocolate' in Spanish?", opts: ["Me gusta el chocolate", "Me gustan el chocolate", "Me gusto chocolate", "A mí gusta chocolate"], correct: 0 },
+        { q: "If someone says 'Me gusta el café' (I like coffee) and you also like it, you say:", opts: ["A mí también", "A mí tampoco", "A mí sí", "A mí no"], correct: 0 },
+        { q: "How do you say 'I don't like' in Spanish?", opts: ["No me gusta", "Me no gusta", "No gusto", "No me gusto"], correct: 0 },
+        { q: "What does 'A mí tampoco' mean?", opts: ["Me neither", "Me too", "I don't", "I do"], correct: 0 },
+        { q: "Choose the correct conjugation of 'comer' (to eat) for 'yo':", opts: ["como", "comes", "come", "comemos"], correct: 0 }
+    ];
+
+    // ---------- STATE & TIMER (3 seconds) ----------
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    const totalQuestions = questions.length;
+    const TIME_PER_QUESTION = 3; // 🔥 3 SECONDS!
+
+    let timerInterval = null;
+    let timeLeft = TIME_PER_QUESTION;
+    let timerActive = false;
+
+    // DOM elements
+    const questionEl = document.getElementById('questionText');
+    const optionsEl = document.getElementById('optionsContainer');
+    const feedbackEl = document.getElementById('feedbackMsg');
+    const nextBtn = document.getElementById('nextBtn');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const counterDisplay = document.getElementById('counterDisplay');
+    const restartBtn = document.getElementById('restartBtn');
+    const catEmoji = document.getElementById('catEmoji');
+    const timerFill = document.getElementById('timerFill');
+    const timeText = document.getElementById('timeText');
+
+    // ---------- TIMER FUNCTIONS ----------
+    function clearTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        timerActive = false;
+    }
+
+    function startTimer() {
+        if (answered) return;
+        clearTimer();
+        timeLeft = TIME_PER_QUESTION;
+        timerActive = true;
+        updateTimerDisplay();
+
+        timerInterval = setInterval(() => {
+            if (!timerActive || answered) {
+                if (answered) clearTimer();
+                return;
+            }
+
+            timeLeft -= 0.1;
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                updateTimerDisplay();
+                handleTimeout();
+            } else {
+                updateTimerDisplay();
+            }
+        }, 100);
+    }
+
+    function updateTimerDisplay() {
+        const percent = (timeLeft / TIME_PER_QUESTION) * 100;
+        timerFill.style.width = `${Math.max(0, percent)}%`;
+        timeText.textContent = `${Math.max(0, timeLeft).toFixed(1)}s`;
+        if (timeLeft <= 1.0) {
+            timerFill.style.background = '#e74c3c'; // red when <1s
+        } else {
+            timerFill.style.background = 'linear-gradient(90deg, #6fcf97, #27ae60)';
+        }
+    }
+
+    function handleTimeout() {
+        if (answered) return;
+        clearTimer();
+        answered = true;
+
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(btn => btn.disabled = true);
+
+        catEmoji.textContent = '💀😿'; // dead cat
+        feedbackEl.textContent = '⏰ 3 seconds are up! The cat died... 😿 Move to next question.';
+        nextBtn.disabled = false;
+    }
+
+    function stopTimerAndMarkAnswered() {
+        if (answered) return;
+        clearTimer();
+        answered = true;
+    }
+
+    // ---------- RENDER QUESTION ----------
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        questionEl.textContent = q.q;
+        optionsEl.innerHTML = '';
+        q.opts.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.dataset.index = idx;
+            btn.addEventListener('click', () => handleOptionClick(idx, btn));
+            optionsEl.appendChild(btn);
+        });
+
+        feedbackEl.textContent = '🤔 Choose an answer';
+        nextBtn.disabled = true;
+        answered = false;
+
+        catEmoji.textContent = '😺'; // alive cat
+        timerFill.style.width = '100%';
+        timerFill.style.background = 'linear-gradient(90deg, #6fcf97, #27ae60)';
+        timeLeft = TIME_PER_QUESTION;
+        timeText.textContent = `${TIME_PER_QUESTION}.0s`;
+
+        clearTimer();
+        startTimer();
+
+        counterDisplay.textContent = `${currentIndex+1} / ${totalQuestions}`;
+    }
+
+    // ---------- HANDLE ANSWER ----------
+    function handleOptionClick(selectedIdx, btnElement) {
+        if (answered) return;
+
+        const q = questions[currentIndex];
+        const isCorrect = (selectedIdx === q.correct);
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        stopTimerAndMarkAnswered();
+
+        allButtons.forEach(btn => btn.disabled = true);
+
+        allButtons.forEach((btn, idx) => {
+            if (idx === q.correct) {
+                btn.classList.add('correct');
+            } else if (idx === selectedIdx && !isCorrect) {
+                btn.classList.add('wrong');
+            }
+        });
+
+        if (isCorrect) {
+            score++;
+            scoreDisplay.textContent = score;
+            feedbackEl.textContent = '✅ Correct! Well done.';
+            catEmoji.textContent = '😺'; // happy
+        } else {
+            feedbackEl.textContent = `❌ Incorrect. The right answer is: "${q.opts[q.correct]}"`;
+            catEmoji.textContent = '🙀'; // shocked
+        }
+
+        answered = true;
+        nextBtn.disabled = false;
+    }
+
+    // ---------- NEXT QUESTION ----------
+    function nextQuestion() {
+        if (!answered) return;
+
+        if (currentIndex < totalQuestions - 1) {
+            currentIndex++;
+            renderQuestion();
+        } else {
+            questionEl.textContent = "🎉 ¡Felicidades! You've completed all 44 questions!";
+            optionsEl.innerHTML = '';
+            feedbackEl.innerHTML = `Final score: ${score} out of ${totalQuestions}. Keep practicing!`;
+            nextBtn.disabled = true;
+            clearTimer();
+            catEmoji.textContent = '🥳😺';
+            timerFill.style.width = '0%';
+            timeText.textContent = '0.0s';
+        }
+    }
+
+    // ---------- RESTART ----------
+    function restartGame() {
+        currentIndex = 0;
+        score = 0;
+        answered = false;
+        scoreDisplay.textContent = '0';
+        clearTimer();
+        renderQuestion();
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    nextBtn.addEventListener('click', nextQuestion);
+    restartBtn.addEventListener('click', restartGame);
+
+    // Start the game
+    renderQuestion();
+})();
+</script>
+</body>
+</html>
